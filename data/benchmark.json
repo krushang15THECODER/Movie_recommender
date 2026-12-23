@@ -1,0 +1,77 @@
+[
+  {
+    "query": "astronaut stranded in space trying to survive",
+    "category": "plot",
+    "relevant_movies": ["Gravity", "The Martian", "Interstellar", "Apollo 13"]
+  },
+  {
+    "query": "Inception",
+    "category": "exact_title",
+    "relevant_movies": ["Inception"]
+  },
+  {
+    "query": "Find the movie Interstellar",
+    "category": "title_phrase",
+    "relevant_movies": ["Interstellar"]
+  },
+  {
+    "query": "3 Idiots",
+    "category": "exact_title_bollywood",
+    "relevant_movies": ["3 Idiots"]
+  },
+  {
+    "query": "three engineering college friends chasing dreams under pressure",
+    "category": "plot_bollywood",
+    "relevant_movies": ["3 Idiots", "Chhichhore"]
+  },
+  {
+    "query": "wrestler father training his daughters for gold medal",
+    "category": "plot_bollywood",
+    "relevant_movies": ["Dangal"]
+  },
+  {
+    "query": "thieves enter people's dreams to steal secrets",
+    "category": "plot",
+    "relevant_movies": ["Inception"]
+  },
+  {
+    "query": "computer hacker discovers reality is a simulation",
+    "category": "plot",
+    "relevant_movies": ["The Matrix"]
+  },
+  {
+    "query": "retired hitman seeks revenge after his dog is killed",
+    "category": "plot",
+    "relevant_movies": ["John Wick"]
+  },
+  {
+    "query": "poor family infiltrates a wealthy household",
+    "category": "plot",
+    "relevant_movies": ["Parasite"]
+  },
+  {
+    "query": "teacher helps a dyslexic boy discover his talent for painting",
+    "category": "plot_bollywood",
+    "relevant_movies": ["Like Stars on Earth", "Taare Zameen Par"]
+  },
+  {
+    "query": "young boy stranded on a lifeboat with a Bengal tiger",
+    "category": "plot",
+    "relevant_movies": ["Life of Pi"]
+  },
+  {
+    "query": "wrongly imprisoned banker tunnels out of prison",
+    "category": "plot",
+    "relevant_movies": ["The Shawshank Redemption"]
+  },
+  {
+    "query": "music prodigy pushed to the limit by an abusive jazz instructor",
+    "category": "plot",
+    "relevant_movies": ["Whiplash"]
+  },
+  {
+    "query": "Dangal",
+    "category": "exact_title_bollywood",
+    "relevant_movies": ["Dangal"]
+  }
+]

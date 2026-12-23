@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Movie_recommender</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg: #131e36;
+            --surface: rgba(147, 197, 253, 0.06);
+            --surface-hover: rgba(147, 197, 253, 0.10);
+            --border: rgba(147, 197, 253, 0.14);
+            --border-hover: rgba(125, 211, 252, 0.40);
+            --text: #f8fafc;
+            --muted: #cbd5e1;
+            --dim: #94a3b8;
+            --accent: #7dd3fc;
+            --ink: #0f172a;
+        }
+
+        * { box-sizing: border-box; }
+
+        html {
+            scroll-behavior: smooth;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::selection {
+            background: var(--accent);
+            color: var(--ink);
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(243, 239, 229, 0.14); border-radius: 99px; }
+
+        .wrap {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 1.75rem 1.25rem 5rem;
+        }
+
+        /* Minimal Top Bar */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 3.5rem;
+        }
+
+        .logo {
+            font-weight: 600;
+            font-size: 1.05rem;
+            letter-spacing: -0.02em;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .logo-sub {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-style: italic;
+            font-weight: 400;
+            font-size: 1.25rem;
+            color: #d4d4d8;
+        }
+
+        .logo-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 9999px;
+            background: var(--accent);
+        }
+
+        .status-pill {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--muted);
+            padding: 0.3rem 0.7rem;
+            border-radius: 99px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        /* Centered Minimal Hero */
+        .hero {
+            text-align: center;
+            max-width: 680px;
+            margin: 0 auto 2.75rem;
+        }
+
+        h1 {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-weight: 400;
+            font-size: clamp(2.6rem, 5.5vw, 4rem);
+            line-height: 1.04;
+            letter-spacing: -0.02em;
+            margin: 0 0 0.75rem;
+        }
+
+        h1 em {
+            font-style: italic;
+            color: var(--accent);
+        }
+
+        .subtitle {
+            margin: 0 0 2rem;
+            color: var(--muted);
+            font-size: 0.98rem;
+            line-height: 1.55;
+        }
+
+        /* Unified Search Box */
+        .mode-tabs {
+            display: inline-flex;
+            padding: 3px;
+            border-radius: 99px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            margin-bottom: 1rem;
+        }
+
+        .mode-tab {
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--muted);
+            background: transparent;
+            border: none;
+            border-radius: 99px;
+            padding: 0.42rem 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mode-tab.active {
+            background: rgba(243, 239, 229, 0.1);
+            color: var(--text);
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 0.45rem 0.5rem 0.45rem 1rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .search-bar:focus-within {
+            border-color: rgba(255, 255, 255, 0.28);
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.04);
+        }
+
+        .search-bar input,
+        .search-bar select {
+            flex: 1;
+            min-width: 0;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.96rem;
+            padding: 0.45rem 0;
+        }
+
+        .search-bar select option {
+            background: #0f172a;
+            color: var(--text);
+        }
+
+        .search-bar input::placeholder {
+            color: var(--dim);
+        }
+
+        .btn-primary {
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: var(--accent);
+            color: var(--ink);
+            border: none;
+            border-radius: 10px;
+            padding: 0.65rem 1.2rem;
+            cursor: pointer;
+            transition: transform 0.18s ease, opacity 0.18s ease;
+            flex-shrink: 0;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            opacity: 0.92;
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* Subtle Quick Suggestions */
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.45rem;
+            margin-top: 1rem;
+        }
+
+        .pill {
+            font-size: 0.78rem;
+            color: var(--muted);
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 99px;
+            padding: 0.3rem 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .pill:hover {
+            color: var(--text);
+            border-color: rgba(243, 239, 229, 0.28);
+            background: var(--surface);
+        }
+
+        /* Results */
+        .results-meta-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 1rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .results-heading {
+            font-size: 0.92rem;
+            font-weight: 500;
+            color: var(--text);
+            margin: 0;
+        }
+
+        .results-timing {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--dim);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 1rem;
+        }
+
+        .card {
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1rem;
+            display: flex;
+            gap: 0.9rem;
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, background 0.25s ease;
+            opacity: 0;
+            transform: translateY(8px);
+            animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: var(--border-hover);
+            background: var(--surface-hover);
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .poster {
+            width: 72px;
+            height: 108px;
+            border-radius: 8px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            color: var(--dim);
+        }
+
+        .poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .card-content {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .card-title {
+            font-weight: 600;
+            font-size: 0.98rem;
+            line-height: 1.25;
+        }
+
+        .match {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--accent);
+            background: rgba(125, 211, 252, 0.12);
+            padding: 0.15rem 0.45rem;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        .card-sub {
+            font-size: 0.75rem;
+            color: var(--dim);
+            margin-bottom: 0.45rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-desc {
+            margin: 0 0 0.7rem;
+            font-size: 0.82rem;
+            line-height: 1.48;
+            color: var(--muted);
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .similar-link {
+            margin-top: auto;
+            align-self: flex-start;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--muted);
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            transition: color 0.15s ease;
+        }
+
+        .similar-link:hover {
+            color: var(--accent);
+        }
+
+        .skeleton {
+            height: 140px;
+            border-radius: 14px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.03) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .hidden { display: none !important; }
+
+        .error-msg {
+            color: #fca5a5;
+            font-size: 0.85rem;
+            padding: 1rem 0;
+        }
+
+        /* Expanded Movie Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            animation: modalFadeIn 0.2s ease forwards;
+        }
+
+        .modal-card {
+            position: relative;
+            width: 100%;
+            max-width: 680px;
+            max-height: 88vh;
+            overflow-y: auto;
+            background: #182542;
+            border: 1px solid rgba(147, 197, 253, 0.18);
+            border-radius: 18px;
+            padding: 1.5rem;
+            display: flex;
+            gap: 1.5rem;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+            transform: scale(0.96);
+            animation: modalScaleIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @media (max-width: 620px) {
+            .modal-card {
+                flex-direction: column;
+                padding: 1.25rem;
+            }
+            .modal-poster {
+                width: 130px !important;
+                height: 195px !important;
+            }
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes modalScaleIn {
+            to { transform: scale(1); }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 0.9rem;
+            right: 0.9rem;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--muted);
+            font-size: 1.1rem;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--text);
+            border-color: var(--border-hover);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .modal-poster {
+            width: 170px;
+            height: 255px;
+            border-radius: 10px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: var(--dim);
+        }
+
+        .modal-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .modal-body {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-title {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 2rem;
+            font-weight: 400;
+            line-height: 1.08;
+            margin: 0 2rem 0.5rem 0;
+        }
+
+        .modal-meta {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-bottom: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .modal-desc {
+            margin: 0 0 1.4rem;
+            font-size: 0.94rem;
+            line-height: 1.65;
+            color: #d4d4d8;
+        }
+
+        .modal-actions {
+            margin-top: auto;
+            display: flex;
+            gap: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header class="topbar">
+            <div class="logo">
+                <span class="logo-dot"></span>
+                <span>Movie<span class="logo-sub">_recommender</span></span>
+            </div>
+            <div class="status-pill" id="statusPill">Loading catalog...</div>
+        </header>
+
+        <section class="hero">
+            <h1>Find your next <em>film</em>.</h1>
+            <p class="subtitle">
+                Search across Hollywood &amp; Bollywood by plot, mood, or vibe.
+            </p>
+
+            <div class="mode-tabs" role="tablist">
+                <button type="button" class="mode-tab active" id="tabQuery">Describe a Plot</button>
+                <button type="button" class="mode-tab" id="tabSimilar">Similar to Movie</button>
+            </div>
+
+            <form id="searchForm" class="search-bar">
+                <input
+                    id="queryInput"
+                    type="text"
+                    placeholder="e.g., astronaut stranded alone on Mars..."
+                    autocomplete="off"
+                />
+                <button type="submit" class="btn-primary">Search</button>
+            </form>
+
+            <form id="similarForm" class="search-bar hidden">
+                <select id="movieSelect"></select>
+                <button type="submit" class="btn-primary">Find Similar</button>
+            </form>
+
+            <div class="suggestions" id="querySuggestions">
+                <button type="button" class="pill" data-query="astronaut stranded alone in space">Space survival</button>
+                <button type="button" class="pill" data-query="three college friends chasing dreams under pressure">Bollywood college drama</button>
+                <button type="button" class="pill" data-query="mind-bending heist inside dreams">Mind-bending heist</button>
+                <button type="button" class="pill" data-query="wrestler father training daughters for gold">Underdog sports</button>
+            </div>
+
+            <div class="suggestions hidden" id="similarSuggestions">
+                <button type="button" class="pill" data-similar="Interstellar">Interstellar</button>
+                <button type="button" class="pill" data-similar="3 Idiots">3 Idiots</button>
+                <button type="button" class="pill" data-similar="Inception">Inception</button>
+                <button type="button" class="pill" data-similar="Dangal">Dangal</button>
+            </div>
+        </section>
+
+        <section id="resultsSection" class="hidden">
+            <div class="results-meta-bar">
+                <h2 class="results-heading" id="resultsHeading"></h2>
+                <span class="results-timing" id="resultsTiming"></span>
+            </div>
+            <div class="grid" id="resultsGrid"></div>
+        </section>
+    </div>
+
+    <!-- Expanded Movie Modal -->
+    <div id="movieModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <button type="button" class="modal-close" id="modalClose" aria-label="Close">×</button>
+            <div class="modal-poster" id="modalPoster"></div>
+            <div class="modal-body">
+                <h3 class="modal-title" id="modalTitle"></h3>
+                <div class="modal-meta" id="modalMeta"></div>
+                <p class="modal-desc" id="modalDesc"></p>
+                <div class="modal-actions">
+                    <button type="button" class="btn-primary" id="modalSimilarBtn">Find Similar Films →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const statusPill = document.getElementById("statusPill");
+        const tabQuery = document.getElementById("tabQuery");
+        const tabSimilar = document.getElementById("tabSimilar");
+        const searchForm = document.getElementById("searchForm");
+        const similarForm = document.getElementById("similarForm");
+        const querySuggestions = document.getElementById("querySuggestions");
+        const similarSuggestions = document.getElementById("similarSuggestions");
+        const queryInput = document.getElementById("queryInput");
+        const movieSelect = document.getElementById("movieSelect");
+        const resultsSection = document.getElementById("resultsSection");
+        const resultsHeading = document.getElementById("resultsHeading");
+        const resultsTiming = document.getElementById("resultsTiming");
+        const resultsGrid = document.getElementById("resultsGrid");
+        const movieModal = document.getElementById("movieModal");
+        const modalClose = document.getElementById("modalClose");
+        const modalPoster = document.getElementById("modalPoster");
+        const modalTitle = document.getElementById("modalTitle");
+        const modalMeta = document.getElementById("modalMeta");
+        const modalDesc = document.getElementById("modalDesc");
+        const modalSimilarBtn = document.getElementById("modalSimilarBtn");
+
+        let currentItems = [];
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function switchMode(mode) {
+            const isQuery = mode === "query";
+            tabQuery.classList.toggle("active", isQuery);
+            tabSimilar.classList.toggle("active", !isQuery);
+            searchForm.classList.toggle("hidden", !isQuery);
+            similarForm.classList.toggle("hidden", isQuery);
+            querySuggestions.classList.toggle("hidden", !isQuery);
+            similarSuggestions.classList.toggle("hidden", isQuery);
+            if (isQuery) queryInput.focus();
+        }
+
+        tabQuery.addEventListener("click", () => switchMode("query"));
+        tabSimilar.addEventListener("click", () => switchMode("similar"));
+
+        async function loadMovies() {
+            try {
+                const res = await fetch("/api/movies");
+                const data = await res.json();
+                statusPill.textContent = `${Number(data.count).toLocaleString()} films indexed`;
+                movieSelect.innerHTML = data.movies
+                    .map((m) => `<option value="${escapeHtml(m.title)}">${escapeHtml(m.title)}</option>`)
+                    .join("");
+            } catch {
+                statusPill.textContent = "Offline";
+            }
+        }
+
+        function showLoading(heading) {
+            resultsSection.classList.remove("hidden");
+            resultsHeading.textContent = heading;
+            resultsTiming.textContent = "Searching...";
+            resultsGrid.innerHTML = Array.from({ length: 6 })
+                .map(() => `<div class="skeleton"></div>`)
+                .join("");
+        }
+
+        function renderError(msg) {
+            resultsSection.classList.remove("hidden");
+            resultsHeading.textContent = "Error";
+            resultsTiming.textContent = "";
+            resultsGrid.innerHTML = `<div class="error-msg">${escapeHtml(msg)}</div>`;
+        }
+
+        function renderResults(heading, items, ms) {
+            currentItems = items;
+            resultsHeading.textContent = heading;
+            resultsTiming.textContent = `${items.length} results · ${ms}ms`;
+
+            resultsGrid.innerHTML = items
+                .map((m, idx) => {
+                    const poster = m.poster_path
+                        ? `<img src="https://image.tmdb.org/t/p/w185${escapeHtml(m.poster_path)}" alt="${escapeHtml(m.title)}" loading="lazy" />`
+                        : `No poster`;
+                    const year = m.release_date ? String(m.release_date).slice(0, 4) : "";
+                    const genres = Array.isArray(m.genres) ? m.genres.slice(0, 2).join(", ") : "";
+                    const rating = m.vote_average ? `★ ${Number(m.vote_average).toFixed(1)}` : "";
+                    const meta = [year, genres, rating].filter(Boolean).join(" · ");
+
+                    const exactTag = m.match_type === "exact"
+                        ? `<span class="match">Exact</span>`
+                        : "";
+
+                    return `
+                        <article class="card" data-index="${idx}" style="animation-delay: ${idx * 35}ms;">
+                            <div class="poster">${poster}</div>
+                            <div class="card-content">
+                                <div class="card-head">
+                                    <div class="card-title">${escapeHtml(m.title)}</div>
+                                    ${exactTag}
+                                </div>
+                                ${meta ? `<div class="card-sub">${escapeHtml(meta)}</div>` : ""}
+                                <p class="card-desc">${escapeHtml(m.description)}</p>
+                                <button type="button" class="similar-link" data-similar="${escapeHtml(m.title)}">
+                                    Similar films →
+                                </button>
+                            </div>
+                        </article>
+                    `;
+                })
+                .join("");
+        }
+
+        function openMovieModal(movie) {
+            if (!movie) return;
+            modalPoster.innerHTML = movie.poster_path
+                ? `<img src="https://image.tmdb.org/t/p/w342${escapeHtml(movie.poster_path)}" alt="${escapeHtml(movie.title)}" />`
+                : `No poster`;
+            modalTitle.textContent = movie.title;
+            const year = movie.release_date ? String(movie.release_date).slice(0, 4) : "";
+            const genres = Array.isArray(movie.genres) && movie.genres.length > 0 ? movie.genres.join(", ") : "";
+            const rating = movie.vote_average ? `★ ${Number(movie.vote_average).toFixed(1)}` : "";
+            modalMeta.textContent = [year, genres, rating].filter(Boolean).join(" · ");
+            modalDesc.textContent = movie.description || "No description available.";
+            modalSimilarBtn.setAttribute("data-similar", movie.title);
+            movieModal.classList.remove("hidden");
+        }
+
+        function closeMovieModal() {
+            movieModal.classList.add("hidden");
+        }
+
+        modalClose.addEventListener("click", closeMovieModal);
+        movieModal.addEventListener("click", (e) => {
+            if (e.target === movieModal) closeMovieModal();
+        });
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") closeMovieModal();
+        });
+
+        async function runSearch(q) {
+            if (!q) return;
+            showLoading(`Results for "${q}"`);
+            const t0 = performance.now();
+            try {
+                const res = await fetch(`/api/movies/search?q=${encodeURIComponent(q)}&limit=9`);
+                const data = await res.json();
+                if (!res.ok) return renderError(data.error);
+                renderResults(`Results for "${q}"`, data.results, Math.round(performance.now() - t0));
+            } catch (err) {
+                renderError(err.message);
+            }
+        }
+
+        async function runSimilar(title) {
+            if (!title) return;
+            showLoading(`Similar to "${title}"`);
+            const t0 = performance.now();
+            try {
+                const res = await fetch(`/api/movies/similar?title=${encodeURIComponent(title)}&limit=9`);
+                const data = await res.json();
+                if (!res.ok) return renderError(data.error);
+                renderResults(`Similar to "${title}"`, data.results, Math.round(performance.now() - t0));
+            } catch (err) {
+                renderError(err.message);
+            }
+        }
+
+        searchForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            runSearch(queryInput.value.trim());
+        });
+
+        similarForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            runSimilar(movieSelect.value);
+        });
+
+        document.addEventListener("click", (e) => {
+            const qBtn = e.target.closest("[data-query]");
+            if (qBtn) {
+                const q = qBtn.getAttribute("data-query");
+                queryInput.value = q;
+                runSearch(q);
+                return;
+            }
+            const sBtn = e.target.closest("[data-similar]");
+            if (sBtn) {
+                const title = sBtn.getAttribute("data-similar");
+                closeMovieModal();
+                runSimilar(title);
+                return;
+            }
+            const cardEl = e.target.closest(".card[data-index]");
+            if (cardEl) {
+                const idx = Number(cardEl.getAttribute("data-index"));
+                openMovieModal(currentItems[idx]);
+            }
+        });
+
+        loadMovies();
+    </script>
+</body>
+</html>

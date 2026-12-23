@@ -1,0 +1,37 @@
+{
+  "name": "movie-recommendation",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Semantic movie search and recommendation engine using vector embeddings and cosine similarity.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "ingest": "node scripts/ingest-tmdb.js",
+    "db:init": "node scripts/init-db.js",
+    "db:ollama": "node scripts/reset-embeddings-768.js",
+    "db:hf": "node scripts/reset-embeddings-384.js",
+    "eval": "node scripts/evaluate.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "movie-recommendation",
+    "embeddings",
+    "semantic-search",
+    "cosine-similarity",
+    "express"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@google/genai": "^0.14.0",
+    "@huggingface/transformers": "^4.3.2",
+    "@neon/config": "^1.19.0",
+    "@neon/env": "^2.1.32",
+    "csv-parse": "^5.6.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "openai": "^4.77.0",
+    "pg": "^8.13.1",
+    "pgvector": "^0.2.0"
+  }
+}
